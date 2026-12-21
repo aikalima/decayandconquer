@@ -180,6 +180,24 @@ def test_adjusted_cache_is_separate_from_raw(tmp_path, monkeypatch):
     assert calls == [False, True]
 
 
+def test_daily_close_keeps_massive_utc_bucket_date(tmp_path, monkeypatch):
+    from app.data import underlying
+    from types import SimpleNamespace
+    import json
+
+    day = date(2026, 12, 18)
+    class Client:
+        def list_aggs(self, *args, **kwargs):
+            timestamp = datetime(2026, 12, 18, 2, tzinfo=timezone.utc).timestamp()
+            return [SimpleNamespace(timestamp=int(timestamp * 1000), close=100)]
+
+    monkeypatch.setattr(underlying, "STOCK_CACHE", tmp_path)
+    path = tmp_path / f"SPY_{day}_{day}.json"
+    path.write_text(json.dumps({"fetched_on": date.today().isoformat(), "closes": {}}))
+    assert underlying.daily_closes("SPY", day, day, allow_api=False) == {}
+    assert underlying.daily_closes("SPY", day, day, client=Client()) == {str(day): 100}
+
+
 def test_wider_stock_cache_serves_smaller_window(tmp_path, monkeypatch):
     from app.data import underlying
     from types import SimpleNamespace
@@ -224,6 +242,42 @@ def test_snapshot_requests_larger_pages_without_changing_expiry():
             return []
     assert fetch_snapshot_for_screener(Client(), "SPY", date(2026, 12, 18), rate_limit_sleep=0) == []
     assert calls == [{"expiration_date.gte": "2026-12-18", "expiration_date.lte": "2026-12-18", "contract_type": "call", "limit": 250}]
+
+
+def test_theta_scan_paces_stock_requests_and_retries_throttled_snapshots(monkeypatch):
+    from app.data import fetcher
+
+    now = 100.0
+    waits = []
+    snapshot_calls = 0
+
+    def sleep(seconds):
+        nonlocal now
+        waits.append(seconds)
+        now += seconds
+
+    class Client:
+        def list_aggs(self):
+            return ["stock"]
+
+        def get_grouped_daily_aggs(self):
+            return ["grouped"]
+
+        def list_snapshot_options_chain(self):
+            nonlocal snapshot_calls
+            snapshot_calls += 1
+            if snapshot_calls == 1:
+                yield "partial page"
+                raise RuntimeError("too many 429 error responses")
+            yield "complete page"
+
+    monkeypatch.setattr(fetcher.time, "monotonic", lambda: now)
+    monkeypatch.setattr(fetcher.time, "sleep", sleep)
+    client = fetcher.ThetaScanClient(Client())
+    assert client.list_aggs() == ["stock"]
+    assert client.get_grouped_daily_aggs() == ["grouped"]
+    assert client.list_snapshot_options_chain() == ["complete page"]
+    assert waits == [13, 65]
 
 
 def test_grouped_close_warmup_is_raw_dated_and_cached(tmp_path, monkeypatch):

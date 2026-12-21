@@ -37,6 +37,43 @@ def get_client(api_key: str | None = None):
     return RESTClient(api_key=key)
 
 
+class ThetaScanClient:
+    """Pace batch stock calls and back off when Massive throttles the scan."""
+
+    def __init__(self, client, stock_interval: float = 13.0):
+        self.client = client
+        self.stock_interval = stock_interval
+        self.next_stock_request = 0.0
+        self.cooldown_until = 0.0
+
+    def _request(self, request, *, stock: bool):
+        for attempt in range(3):
+            earliest = max(self.cooldown_until, self.next_stock_request if stock else 0)
+            delay = earliest - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            if stock:
+                self.next_stock_request = time.monotonic() + self.stock_interval
+            try:
+                return list(request())
+            except Exception as exc:
+                if "429" not in str(exc):
+                    raise
+                self.cooldown_until = time.monotonic() + 65
+                if attempt == 2:
+                    raise
+                logger.warning("Massive rate-limited the Theta scan. Retrying after 65 seconds.")
+
+    def list_aggs(self, *args, **kwargs):
+        return self._request(lambda: self.client.list_aggs(*args, **kwargs), stock=True)
+
+    def get_grouped_daily_aggs(self, *args, **kwargs):
+        return self._request(lambda: self.client.get_grouped_daily_aggs(*args, **kwargs), stock=True)
+
+    def list_snapshot_options_chain(self, *args, **kwargs):
+        return self._request(lambda: self.client.list_snapshot_options_chain(*args, **kwargs), stock=False)
+
+
 def build_occ_ticker(
     underlying: str, expiry: date, call_put: str, strike: float
 ) -> str:

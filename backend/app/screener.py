@@ -14,6 +14,7 @@ import numpy as np
 
 from app.data.fetcher import (
     get_client,
+    ThetaScanClient,
     fetch_snapshot_for_screener,
     find_nearest_expiry_friday,
     _third_friday,
@@ -274,7 +275,7 @@ def _find_atm(contracts: list[dict], spot: float) -> dict | None:
 
 def stock_history(client, ticker: str, days: int) -> dict[str, float]:
     end = date.today() - timedelta(days=1)
-    return daily_closes(ticker, end - timedelta(days=days * 2 + 14), end, adjusted=True, client=client, rate_limit_retries=3)
+    return daily_closes(ticker, end - timedelta(days=days * 2 + 14), end, adjusted=True, client=client)
 
 
 def scan_ticker(
@@ -296,7 +297,7 @@ def scan_ticker(
             return None
 
         spot_date = dates[-1]
-        raw = daily_closes(ticker, date.fromisoformat(spot_date), date.fromisoformat(spot_date), client=client, rate_limit_retries=3)
+        raw = daily_closes(ticker, date.fromisoformat(spot_date), date.fromisoformat(spot_date), client=client)
         spot = raw.get(spot_date, 0)
         spot_source = "massive_daily_unadjusted"
         underlying_updated_ns = None
@@ -475,16 +476,16 @@ def scan_all(
     Final yield:
         dict with "highest_premium", "expensive_calls", "expensive_puts" sorted lists
     """
-    client = get_client(api_key)
+    client = ThetaScanClient(get_client(api_key))
 
     # Target expiry + fallback candidates
     obs_date = date.today()
     expiry_date = find_nearest_expiry_friday(obs_date, days_forward)
     candidate_expiries = _candidate_expiries(obs_date, days_forward)
 
-    prefetch_stock_closes(client, tickers, obs_date - timedelta(days=1))
-
     spy_closes = stock_history(client, "SPY", max(hv_days + 1, 30))
+    if spy_closes:
+        prefetch_stock_closes(client, tickers, date.fromisoformat(max(spy_closes)))
 
     results: list[ScreenerRow] = []
     failed: list[str] = []

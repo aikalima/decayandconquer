@@ -7,13 +7,14 @@ import re
 import tempfile
 import time
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from app.data.fetcher import CACHE_DIR, get_client
 
 STOCK_CACHE = CACHE_DIR / "stock_daily"
+STOCK_CACHE_VERSION = 2
 logger = logging.getLogger(__name__)
 
 
@@ -21,7 +22,7 @@ def _publish_cache(path, payload):
     STOCK_CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=STOCK_CACHE, delete=False) as output:
         temporary = Path(output.name)
-        json.dump(payload, output)
+        json.dump({**payload, "version": STOCK_CACHE_VERSION}, output)
     try:
         os.replace(temporary, path)
     finally:
@@ -36,10 +37,10 @@ def prefetch_stock_closes(client, tickers: list[str], day: date):
     path = STOCK_CACHE / f"_market_raw_{day}.json"
     try:
         data = json.loads(path.read_text()) if path.exists() else {}
-        if data.get("fetched_on") != today.isoformat():
+        if data.get("version") != STOCK_CACHE_VERSION or data.get("fetched_on") != today.isoformat():
             closes = {}
             for bar in client.get_grouped_daily_aggs(day, adjusted=False):
-                observed = datetime.fromtimestamp(bar.timestamp / 1000, ZoneInfo("America/New_York")).date()
+                observed = datetime.fromtimestamp(bar.timestamp / 1000, timezone.utc).date()
                 if observed == day and bar.close is not None and math.isfinite(bar.close) and bar.close > 0:
                     closes[bar.ticker] = float(bar.close)
             data = {"fetched_on": today.isoformat(), "closes": closes}
@@ -73,7 +74,7 @@ def daily_closes(ticker: str, start: date, end: date, *, allow_api: bool = True,
     path = STOCK_CACHE / f"{ticker}_{start}_{end}{'_adjusted' if adjusted else ''}.json"
     if path.exists():
         data = json.loads(path.read_text())
-        if not allow_api or data.get("fetched_on") == today.isoformat():
+        if data.get("version") == STOCK_CACHE_VERSION and (not allow_api or data.get("fetched_on") == today.isoformat()):
             return data["closes"]
     # A complete wider download can serve several expiry/HV windows.
     for cached_path in sorted(STOCK_CACHE.glob(f"{ticker}_*.json")):
@@ -81,7 +82,8 @@ def daily_closes(ticker: str, start: date, end: date, *, allow_api: bool = True,
             continue
         try:
             cached = json.loads(cached_path.read_text())
-            if (cached.get("adjusted") == adjusted
+            if (cached.get("version") == STOCK_CACHE_VERSION
+                    and cached.get("adjusted") == adjusted
                     and cached.get("start", "9999") <= start.isoformat()
                     and cached.get("end", "") >= end.isoformat()
                     and (not allow_api or cached.get("fetched_on") == today.isoformat())):
@@ -106,7 +108,8 @@ def daily_closes(ticker: str, start: date, end: date, *, allow_api: bool = True,
             time.sleep(65)
     closes = {}
     for bar in bars:
-        day = datetime.fromtimestamp(bar.timestamp / 1000, ZoneInfo("America/New_York")).date()
+        # Massive daily buckets can begin before midnight in New York.
+        day = datetime.fromtimestamp(bar.timestamp / 1000, timezone.utc).date()
         close = float(bar.close)
         if start <= day <= end and math.isfinite(close) and close > 0:
             closes[day.isoformat()] = close
