@@ -11,7 +11,7 @@ The pipeline runs in five steps:
 1. **Validate** — Check option quotes, sort by strike
 2. **Implied Volatility** — Invert Black-Scholes to solve for IV at each strike (Brent or Newton)
 3. **IV Smoothing** — Fit a B-spline to the raw IV smile, resample onto a dense grid
-4. **PDF Extraction** — Apply Breeden-Litzenberger: `PDF = e^(rT) * d²C/dK²` via finite differences, normalise to integrate to 1
+4. **PDF (probability density function) Extraction** — Apply Breeden-Litzenberger: `PDF = e^(rT) * d²C/dK²` via finite differences, normalise to integrate to 1
 5. **KDE Smoothing** *(optional)* — Gaussian kernel density estimation for a cleaner final density
 
 Output: a DataFrame with `Price` (strike), `PDF` (density), and `CDF` (cumulative probability).
