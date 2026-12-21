@@ -1,6 +1,6 @@
 # Decay And Conquer
 
-[![SPY charts alternating between the 50% and 90% options-implied price ranges](docs/predictions.gif)](https://www.decayandconquer.com)
+![Predictions dashboard with the SPY timeline, forecast, Market Context, and Dacey](frontend/public/screenshots/dashboard-overview.png)
 
 Decay And Conquer estimates the distribution of a stock’s future price from
 option quotes. The dashboard shows the market-implied distribution, compares
@@ -55,7 +55,7 @@ the actual stock close on that date. A target without an actual close remains
 unscored. The dashboard also shows the fitted volatility smile and option
 Greeks so readers can inspect the inputs and sensitivities behind the result.
 
-[View the prediction charts](frontend/public/screenshots/prediction-charts.jpg)
+![Predictions dashboard showing the price distribution and accompanying analysis charts](frontend/public/screenshots/prediction-charts.jpg)
 
 [Point-in-time inputs](backend/app/prediction_inputs.py) ·
 [Predictions dashboard](frontend/src/pages/BacktestPage.tsx)
@@ -74,7 +74,7 @@ bid–ask spreads, liquidity, expiry alignment, and the quality of the underlyin
 price and volatility history. The dashboard exposes the inputs and reasons
 behind each flagged candidate.
 
-[View the Theta Plays screenshot](frontend/public/screenshots/theta-plays.jpg)
+![Theta Plays dashboard showing ranked option candidates and volatility metrics](frontend/public/screenshots/theta-plays.jpg)
 
 [Screener](backend/app/screener.py) ·
 [Eligibility checks](backend/app/theta_quality.py) ·
