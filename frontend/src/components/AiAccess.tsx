@@ -77,6 +77,11 @@ export default function AiAccess({ label = "AI access", className = "", redirect
     </button>
     {open && <dialog ref={dialog} className="ai-access-dialog" aria-labelledby={titleId} onCancel={() => setOpen(false)}>
       <h2 id={titleId}>AI access</h2>
+      <p className="ai-access-note">
+        Each Dacey message or Market Context request uses one credit.
+        Both your personal allowance and the shared site allowance must have credits available.
+        Daily credits reset at midnight UTC. Monthly credits reset at midnight UTC on the first of the month.
+      </p>
       {session ? <>
         <p className="ai-access-email">{session.user.email}</p>
         <dl>
@@ -86,12 +91,15 @@ export default function AiAccess({ label = "AI access", className = "", redirect
           <dt>Shared monthly credits used</dt><dd>{session.usage.monthly_requests} / {session.usage.limits.monthly}</dd>
           <dt>Your reported tokens this month</dt><dd>{session.usage.your_reported_total_tokens.toLocaleString()}</dd>
         </dl>
-        <p className="ai-access-note">One credit per Dacey turn or Market Context request. Daily credits reset at midnight UTC. Credits are usage allowances, not money.</p>
+        <p className="ai-access-note">
+          Your per-minute limit is {session.usage.limits.per_minute} requests in a rolling minute.
+          Requests that start processing count even if they fail.
+        </p>
         <button type="button" className="ai-access-button" onClick={() => {
           signOutAi(); window.google?.accounts.id.disableAutoSelect();
         }}>Sign out</button>
       </> : <>
-        <p>Dacey &amp; Market Context</p>
+        <p>Sign in with your Google account to use Dacey and Market Context and see your credit limits.</p>
         <div ref={target} style={{ minHeight: 44 }} />
         {loading && <p role="status">Verifying sign-in...</p>}
       </>}

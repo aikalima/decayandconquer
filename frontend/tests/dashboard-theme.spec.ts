@@ -90,6 +90,46 @@ for (const theme of ["dark", "light"]) {
   }
 }
 
+test("Google sign-in explains credits and displays the account limits", async ({ page }) => {
+  await fixtures(page, "dark");
+  await page.route("**/ai-access/config", route => route.fulfill({
+    json: { configured: true, client_id: "test-client" },
+  }));
+  await page.route("https://accounts.google.com/gsi/client", route => route.fulfill({
+    contentType: "application/javascript",
+    body: `let callback;
+      window.google = { accounts: { id: {
+        initialize(options) { callback = options.callback; },
+        renderButton(target) {
+          const button = document.createElement("button");
+          button.textContent = "Continue with Google";
+          button.onclick = () => callback({ credential: "test-credential" });
+          target.append(button);
+        }
+      } } };`,
+  }));
+  await page.route("**/ai-access/status", route => {
+    expect(route.request().headers().authorization).toBe("Bearer test-credential");
+    return route.fulfill({ json: {
+      user: { email: "reader@example.com", expires_at: Math.floor(Date.now() / 1000) + 3600 },
+      usage: {
+        your_daily_requests: 2, your_monthly_requests: 4, your_reported_total_tokens: 10,
+        daily_requests: 5, monthly_requests: 9,
+        limits: { per_user_daily: 100, per_user_monthly: 200, daily: 100, monthly: 200, per_minute: 4 },
+      },
+    } });
+  });
+  await page.goto("/app/predictions");
+  await page.getByRole("button", { name: "AI access", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "AI access" });
+  await expect(dialog).toContainText("shared site allowance");
+  await expect(dialog).toContainText("Monthly credits reset at midnight UTC on the first of the month.");
+  await dialog.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(dialog).toContainText("reader@example.com");
+  await expect(dialog).toContainText("Your per-minute limit is 4 requests");
+  await expect(dialog).toContainText("5 / 100");
+});
+
 test("Escape closes Dacey and returns focus to its launcher", async ({ page }) => {
   await fixtures(page, "dark");
   await page.goto("/app/predictions");

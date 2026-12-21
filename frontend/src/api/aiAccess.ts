@@ -8,7 +8,7 @@ export interface AiSession {
     your_reported_total_tokens: number;
     daily_requests: number;
     monthly_requests: number;
-    limits: { per_user_daily: number; per_user_monthly: number; daily: number; monthly: number };
+    limits: { per_user_daily: number; per_user_monthly: number; daily: number; monthly: number; per_minute: number };
   };
 }
 
