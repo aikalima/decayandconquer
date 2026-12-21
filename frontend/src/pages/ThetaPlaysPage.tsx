@@ -139,34 +139,19 @@ export default function ThetaPlaysPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div style={{
-        borderLeft: "4px solid var(--brand)",
-        padding: "22px 24px",
-        background: "var(--brand-tint)",
-        border: "1px solid var(--brand-border)",
-        borderRadius: "0 8px 8px 0",
-        maxWidth: "100%",
-      }}>
-        <h1 style={{ margin: "0 0 8px", fontSize: 30, lineHeight: 1.18, color: "var(--text)", letterSpacing: 0 }}>
-          Find volatility richness worth investigating
-        </h1>
-        <p style={{ margin: 0, fontSize: 17, color: "var(--text-soft)", lineHeight: 1.6, maxWidth: 940 }}>
-          Theta Plays ranks stocks where option-implied volatility is running hotter than recent realized moves,
-          with freshness and liquidity checks that separate research candidates from unreliable inputs.
-          {" "}
-          <span
-            onClick={() => setShowExplainer(true)}
-            style={{ color: "var(--brand)", cursor: "pointer", fontWeight: 800, marginLeft: 8 }}
-          >
-            Explain how it works
-          </span>
+      <section className="page-intro">
+        <h1>Theta Plays</h1>
+        <p>
+          Find volatility richness worth investigating. Compare implied and realized volatility,
+          with freshness and liquidity checks behind every candidate.{" "}
+          <button className="text-link" onClick={() => setShowExplainer(true)}>Explain how it works</button>
         </p>
-      </div>
+      </section>
 
-      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, boxShadow: "var(--shadow-soft)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 18, marginBottom: 16, flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 420px", minWidth: 260 }}>
-            <h2 style={{ margin: "0 0 5px", color: "var(--text)", fontSize: 20, lineHeight: 1.25, letterSpacing: 0 }}>
+      <div>
+        <div className="scan-controls">
+          <div>
+            <h2>
               Scan Results
             </h2>
             <p className="dashboard-caption" style={{ margin: 0 }}>
@@ -242,7 +227,7 @@ export default function ThetaPlaysPage() {
 
         {!loading && results && (
           <>
-            <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap", borderTop: "1px solid var(--border)", paddingTop: 16 }}>
+            <div className="segmented-control" role="group" aria-label="Volatility ranking">
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
@@ -252,16 +237,7 @@ export default function ThetaPlaysPage() {
                     setSortAsc(false);
                     setShowAll(false);
                   }}
-                  style={{
-                    padding: "8px 14px",
-                    borderRadius: 6,
-                    border: `1px solid ${activeTab === tab.key ? "var(--brand-border)" : "var(--border)"}`,
-                    background: activeTab === tab.key ? "var(--brand-tint)" : "transparent",
-                    color: activeTab === tab.key ? "var(--brand-text)" : "var(--muted)",
-                    cursor: "pointer",
-                    fontSize: 13,
-                    fontWeight: 750,
-                  }}
+                  aria-pressed={activeTab === tab.key}
                 >
                   {tab.label}
                 </button>
@@ -281,12 +257,13 @@ export default function ThetaPlaysPage() {
 
           {/* Table */}
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <table className="theta-table">
               <thead>
                 <tr>
                   {COLUMNS.map((col) => (
                     <th
                       key={col.key}
+                      aria-sort={sortCol === col.key ? (sortAsc ? "ascending" : "descending") : "none"}
                       onClick={() => handleSort(col.key)}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleSort(col.key); } }}
                       onMouseEnter={(e) => placeHeaderTooltip(col, e.clientX + 12, e.clientY + 14)}
@@ -299,14 +276,13 @@ export default function ThetaPlaysPage() {
                       onBlur={() => setHeaderTooltip(null)}
                       tabIndex={0}
                       style={{
-                        padding: "10px 8px",
+                        padding: "12px 10px",
                         textAlign: col.align || "right",
                         color: sortCol === col.key ? "var(--brand)" : "var(--muted)",
                         cursor: "pointer",
                         borderBottom: "1px solid var(--border)",
-                        fontWeight: 800,
-                        fontSize: 11,
-                        textTransform: "uppercase",
+                        fontWeight: 500,
+                        fontSize: 13,
                         letterSpacing: 0,
                         whiteSpace: "nowrap",
                         userSelect: "none",
@@ -318,13 +294,14 @@ export default function ThetaPlaysPage() {
                 </tr>
               </thead>
               <tbody>
-                {(showAll ? sorted : sorted.slice(0, 10)).map((row, i) => (
-                  <tr key={row.ticker} style={{ background: i % 2 === 0 ? "transparent" : "var(--surface-subtle)" }}>
+                {(showAll ? sorted : sorted.slice(0, 10)).map((row) => (
+                  <tr key={row.ticker}>
                     {COLUMNS.map((col) => (
                       <td
                         key={col.key}
+                        className={col.key === "quality_score" ? "cell-status" : undefined}
                         style={{
-                          padding: "9px 8px",
+                          padding: "14px 10px",
                           textAlign: col.align || "right",
                           borderBottom: "1px solid var(--border)",
                           color: col.color ? col.color(row) : "var(--text-soft)",

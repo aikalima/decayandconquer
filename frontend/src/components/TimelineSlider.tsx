@@ -47,7 +47,8 @@ function dateToDayIndex(dateStr: string, startDate: Date, totalDays: number): nu
 }
 
 function dayIndexToDateStr(day: number, startDate: Date): string {
-  const d = new Date(startDate.getTime() + day * 86400000);
+  // Calendar arithmetic preserves the date when the range crosses DST.
+  const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + day);
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
@@ -55,13 +56,14 @@ function dayIndexToDateStr(day: number, startDate: Date): string {
 }
 
 function formatShort(day: number, startDate: Date): string {
-  const d = new Date(startDate.getTime() + day * 86400000);
+  const d = parseLocalDate(dayIndexToDateStr(day, startDate));
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
 function todayIndex(startDate: Date, totalDays: number): number {
   const now = new Date();
-  return clampDay(Math.round((now.getTime() - startDate.getTime()) / 86400000), totalDays);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return clampDay(daysBetween(startDate, today), totalDays);
 }
 
 function isFuture(day: number, startDate: Date, totalDays: number): boolean {
@@ -250,7 +252,7 @@ export default function TimelineSlider({
   const targetX = target !== null ? dayToX(target) : null;
   const todayX = dayToX(todayIndex(startDate, totalDays));
   const targetIsFuture = target !== null && isFuture(target, startDate, totalDays);
-  const targetColor = "var(--up)";
+  const targetColor = "var(--text)";
 
   // Month ticks
   const monthTicks: { x: number; label: string; isYear: boolean }[] = [];
@@ -269,11 +271,11 @@ export default function TimelineSlider({
   return (
     <div style={{ position: "relative", padding: "14px 0 8px", userSelect: "none", minHeight: 128 }}>
       {/* Date labels */}
-      <div style={{ position: "relative", height: 22, marginBottom: 4 }}>
-        <div style={{ position: "absolute", left: 0, fontSize: 12, color: "var(--brand)", fontWeight: 750 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        <div style={{ fontSize: 13, color: "var(--brand)", fontWeight: 500 }}>
           Observe: {formatShort(obsFrom, startDate)} to {formatShort(obsTo, startDate)}
         </div>
-        <div style={{ position: "absolute", right: 0, fontSize: 12, color: target !== null ? targetColor : "var(--muted)", fontWeight: 750 }}>
+        <div style={{ fontSize: 13, color: target !== null ? targetColor : "var(--muted)", fontWeight: 500 }}>
           {target !== null
             ? `Target: ${formatShort(target, startDate)} ${targetIsFuture ? "(prediction)" : "(backtest)"}`
             : "Click right of range to set target date"
@@ -311,12 +313,12 @@ export default function TimelineSlider({
           {/* Today line - full height */}
           <div style={{
             position: "absolute", left: todayX, top: -20, width: 2, height: 64,
-            background: "var(--up)", opacity: 0.65, pointerEvents: "none", zIndex: 1,
+            background: "var(--muted)", opacity: 0.65, pointerEvents: "none", zIndex: 1,
             borderRadius: 1,
           }} />
           <div style={{
             position: "absolute", left: todayX + 5, top: -20, fontSize: 11,
-            color: "var(--up)", fontWeight: 750, pointerEvents: "none", zIndex: 1,
+            color: "var(--muted)", fontWeight: 500, pointerEvents: "none", zIndex: 1,
           }}>
             Today
           </div>
@@ -397,10 +399,6 @@ export default function TimelineSlider({
         </div>
       </div>
 
-      {/* Hint */}
-      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6, textAlign: "center" }}>
-        Drag to pan timeline. Indigo handles set the observation window. The green marker sets the target date.
-      </div>
     </div>
   );
 }

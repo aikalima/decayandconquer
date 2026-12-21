@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ThemeContext } from "./themeContext";
 import type { Theme, ThemeContextValue } from "./themeContext";
@@ -19,20 +19,22 @@ if (typeof document !== "undefined") {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [theme, updateTheme] = useState<Theme>(initialTheme);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+  const setTheme = useCallback((next: Theme) => {
+    // Canvas charts read CSS tokens during render, so update the DOM first.
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem(THEME_KEY, next);
+    updateTheme(next);
+  }, []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
       setTheme,
-      toggleTheme: () => setTheme((current) => (current === "dark" ? "light" : "dark")),
+      toggleTheme: () => setTheme(theme === "dark" ? "light" : "dark"),
     }),
-    [theme],
+    [theme, setTheme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

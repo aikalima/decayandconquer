@@ -132,29 +132,14 @@ export default function BacktestPage() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <Tutorial />
-      <div style={{
-        borderLeft: "4px solid var(--brand)",
-        padding: "22px 24px",
-        background: "var(--brand-tint)",
-        border: "1px solid var(--brand-border)",
-        borderRadius: "0 8px 8px 0",
-        maxWidth: "100%",
-      }}>
-        <h1 style={{ margin: "0 0 8px", fontSize: 30, lineHeight: 1.18, color: "var(--text)", letterSpacing: 0 }}>
-          Predict where a stock is headed based on option prices
-        </h1>
-        <p style={{ margin: 0, fontSize: 17, color: "var(--text-soft)", lineHeight: 1.6, maxWidth: 880 }}>
-          Decode the market's implied odds from 90 million+ options data points, then see the upside,
-          downside, and timing behind any price target.
-          {" "}
-          <span
-            onClick={() => setShowExplainer(true)}
-            style={{ color: "var(--brand)", cursor: "pointer", fontWeight: 800, marginLeft: 8 }}
-          >
-            Explain how it works
-          </span>
+      <section className="page-intro">
+        <h1>Predictions</h1>
+        <p>
+          Decode options prices into the market's implied odds. Explore the range of future outcomes,
+          or backtest against what actually happened.{" "}
+          <button className="text-link" onClick={() => setShowExplainer(true)}>Explain how it works</button>
         </p>
-      </div>
+      </section>
 
       <PredictionForm
         onSubmit={handleSubmit}
@@ -191,7 +176,7 @@ export default function BacktestPage() {
             <p style={{ margin: "6px 0" }}>Stock price: {meta.spot_source === "massive_daily_unadjusted" ? "actual daily close" : "options-derived estimate"}. Probabilities describe finishing prices under the risk-neutral model, not the chance of touching a price before expiry.</p>
             {meta.warnings?.map(warning => <p key={warning} style={{ margin: "6px 0" }}>{warning}</p>)}
           </section>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 20, alignItems: "stretch" }}>
+          <div className="analysis-grid">
             <SummaryStats data={data} meta={meta} />
             <MarketContext
               events={marketEvents}
@@ -203,12 +188,12 @@ export default function BacktestPage() {
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 20 }}>
+          <div className="analysis-grid">
             <PdfChart key={`pdf-${meta.obs_date}-${meta.target_date}-${ciLevel}`} data={data} spot={meta.spot} realized={isPrediction ? undefined : meta.realized_price} predicted={median} ciLevel={ciLevel} onCiLevelChange={setCiLevel} />
             <CdfChart key={`cdf-${meta.obs_date}-${meta.target_date}-${ciLevel}`} data={data} spot={meta.spot} realized={isPrediction ? undefined : meta.realized_price} predicted={median} ciLevel={ciLevel} />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 20 }}>
+          <div className="analysis-grid">
             {ivSmile && (
               <IvSmileChart ivSmile={ivSmile} spot={meta.spot} />
             )}

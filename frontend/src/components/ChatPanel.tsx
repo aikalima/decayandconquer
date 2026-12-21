@@ -1,3 +1,4 @@
+import { ArrowUp, MessageSquare, Square } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import Markdown from "react-markdown";
 import { fetchAppDefaults, sendChatMessage } from "../api/client";
@@ -139,16 +140,16 @@ export default function ChatPanel() {
 
       {/* Header */}
       <div style={{
-        padding: "10px 14px",
+        padding: "16px 18px",
         borderBottom: "1px solid var(--border)",
         fontSize: 15,
-        fontWeight: 800,
+        fontWeight: 600,
         color: "var(--text)",
         display: "flex",
         alignItems: "center",
         gap: 6,
       }}>
-        <span>🧠</span> Ask Dacey
+        <MessageSquare size={18} aria-hidden="true" /> Ask Dacey
       </div>
 
       {/* Messages */}
@@ -173,12 +174,13 @@ export default function ChatPanel() {
               style={{
                 background: "var(--surface-subtle)",
                 border: "1px solid var(--border)",
-                borderRadius: 12,
-                padding: "5px 10px",
+                borderRadius: 4,
+                padding: "10px 12px",
                 color: loading ? "var(--muted-3)" : "var(--muted)",
                 cursor: loading ? "not-allowed" : "pointer",
-                fontSize: 12,
+                fontSize: 14,
                 textAlign: "left",
+                lineHeight: 1.5,
               }}
             >
               {q}
@@ -218,6 +220,7 @@ export default function ChatPanel() {
               handleSend();
             }
           }}
+          aria-label="Message Dacey"
           placeholder="Pricing, predictions, strategies..."
           disabled={loading}
           rows={1}
@@ -228,7 +231,8 @@ export default function ChatPanel() {
             border: "1px solid var(--border-strong)",
             background: "var(--input-bg)",
             color: "var(--text)",
-            fontSize: 14,
+            fontSize: 16,
+            minWidth: 0,
             outline: "none",
             resize: "none",
             overflow: "hidden",
@@ -242,9 +246,9 @@ export default function ChatPanel() {
           <button
             onClick={handleStop}
             style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
+              width: 36,
+              height: 36,
+              borderRadius: 4,
               border: "2px solid var(--brand)",
               background: "transparent",
               color: "var(--brand)",
@@ -256,12 +260,15 @@ export default function ChatPanel() {
               flexShrink: 0,
             }}
             title="Stop"
+            aria-label="Stop response"
           >
-            ■
+            <Square size={14} aria-hidden="true" />
           </button>
         ) : (
           <button
             onClick={handleSend}
+            aria-label="Send message"
+            title="Send message"
             disabled={!input.trim()}
             style={{
               width: 32,
@@ -278,7 +285,7 @@ export default function ChatPanel() {
               flexShrink: 0,
             }}
           >
-            ↑
+            <ArrowUp size={18} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -300,7 +307,8 @@ function MessageBubble({ message }: { message: DisplayMessage }) {
       <div
         className={isUser ? undefined : "chat-markdown"}
         style={{
-          maxWidth: "92%",
+          maxWidth: "100%",
+          overflowWrap: "anywhere",
           padding: "8px 12px",
           borderRadius: 8,
           background: isUser ? "var(--brand)" : "var(--surface-subtle)",

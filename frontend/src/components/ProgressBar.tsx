@@ -5,7 +5,7 @@ interface Props {
 
 export default function ProgressBar({ progress, stage }: Props) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 16, boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
       <div
         style={{
           display: "flex",

@@ -20,7 +20,7 @@ const STEPS: Step[] = [
   },
   {
     title: "2. Set the Observation Window",
-    text: "This indigo range defines which dates of options data to use. A wider range averages implied volatility across more days, producing a smoother and more stable prediction. Drag the handles to adjust.",
+    text: "The highlighted range defines which dates of options data to use. A wider range averages implied volatility across more days, producing a smoother and more stable prediction. Drag the handles to adjust.",
     target: '[data-tutorial="obs-range"]',
     tooltipAnchor: '[data-tutorial="date-range"]',
     position: "bottom",
@@ -28,7 +28,7 @@ const STEPS: Step[] = [
   },
   {
     title: "3. Set a Target Date",
-    text: "Click or drag the green marker to set the date you want to predict the stock price for. If the target is in the past, you get a backtest (compares prediction vs actual). If it's in the future, you get a forward prediction.",
+    text: "Click or drag the target marker to set the date you want to predict the stock price for. If the target is in the past, you get a backtest (compares prediction vs actual). If it's in the future, you get a forward prediction.",
     target: '[data-tutorial="target-dot"]',
     tooltipAnchor: '[data-tutorial="date-range"]',
     position: "bottom",

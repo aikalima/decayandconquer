@@ -27,18 +27,14 @@ the Theta capture explicitly includes flagged candidates for inspection.
 ### Dacey and Market Context
 
 Dacey uses Google ADK with Gemini Flash for conversation and tool orchestration.
-Set `GOOGLE_API_KEY` in the repo-root `.env`; optionally set
-`CHAT_MODEL=gemini-3.8-flash`. Prediction, database, ticker comparison and
+Prediction, database, ticker comparison and
 quality-filtered Theta tools remain available. Browser conversation history is
 replayed into a fresh ADK session per request, without sharing user sessions.
 Requests are limited to 60 messages, 15 model calls and 20 tool calls.
 Anthropic is no longer used by the application; `ANTHROPIC_API_KEY` and
 `ANTHROPIC_MODEL` are ignored. Existing cloud secrets are not deleted.
 
-Market Context uses Gemini Flash-Lite with Google Search grounding. Configure the same
-`GOOGLE_API_KEY` in the repo-root
-`.env`. The default model is `gemini-3.5-flash-lite`; optionally override it with
-`MARKET_CONTEXT_MODEL`. Restart the backend after changing environment settings.
+Market Context uses Gemini Flash-Lite with Google Search grounding.
 
 Search first produces cited prose. A second call formats only the cited segments
 as structured JSON; publisher names come from Google's citation metadata, not
@@ -103,9 +99,6 @@ return 401; missing configuration or unavailable control storage returns 503.
 
 `AI_USAGE_DB_PATH` defaults to `backend/var/ai_usage.sqlite3` (Git-ignored).
 It is separate from DuckDB and survives ordinary app restarts and data refreshes.
-For the VM, prefer an explicit persistent location such as
-`/data/decay/state/ai_usage.sqlite3`, writable by the `decay` service user. Do not
-delete it to refresh market data: deleting it resets your usage counters.
 SQLite's check-and-insert transaction is shared by both Uvicorn workers. Separate
 machines/Cloud Run instances would need shared transactional storage instead.
 
@@ -115,24 +108,12 @@ retries and Google Search charges may be absent. Existing per-turn bounds remain
 15 model calls, 20 tool calls, 4,096 output tokens per model response and a
 180-second chat deadline. Google billing controls still matter. This protects
 paid AI routes, not every public calculation/API endpoint or all denial-of-service
-traffic. CORS is restricted to the local/production origins above (override with
-comma-separated `APP_ALLOWED_ORIGINS`); CORS itself is not authentication.
-
-To verify the gate without spending credits:
-
-```bash
-curl -i http://localhost:6173/market-context
-# 401 once configured; 503 before sign-in setup. Neither calls Gemini.
-
-cd backend
-.venv/bin/python -m pytest tests/test_ai_access.py tests/test_chat_adk.py tests/test_market_context.py -q
-```
+traffic.
 
 ## Testing
 
 ```bash
 cd backend
-source venv/bin/activate
 venv/bin/python -m pytest tests/ -v
 ```
 
@@ -239,7 +220,6 @@ All CLI tools live in `backend/programs/` and run from the `backend/` directory 
 
 ```bash
 cd backend
-source .venv/bin/activate
 ```
 
 ### Flat Files (Options Data)
@@ -318,40 +298,11 @@ App defaults live in `backend/config/app_defaults.json`. It controls prediction 
 
 The Theta Plays MCP server exposes saved screener results to MCP clients as read-only tools. It reads the same DuckDB tables as the app and opens the database in read-only mode, so it can run while the web app is running.
 
-```bash
-# Run the MCP server over stdio
-scripts/start-theta-mcp.sh
-
-# Run as a local HTTP MCP endpoint
-cd backend
-.venv/bin/python -m app.theta_mcp --transport streamable-http --port 6181
-
-# Or from backend directly
-cd backend
-.venv/bin/python -m app.theta_mcp
-
-# Inspect during development
-cd backend
-.venv/bin/mcp dev app/theta_mcp.py
-```
-
 Available MCP tools:
 
 - `list_theta_expiries` — list configured and scanned expiries, including scan freshness.
 - `get_theta_plays` — return ranked rows for `highest_premium`, `expensive_calls`, or `expensive_puts`, with optional diagnostics for bid/ask quality, IV skew, and put-call parity.
 - `get_theta_play_detail` — return one ticker's row, diagnostics, and a concise interpretation.
-
-Example client config:
-
-```json
-{
-  "mcpServers": {
-    "decay-theta-plays": {
-      "command": "/Users/markus/src/decay_core/scripts/start-theta-mcp.sh"
-    }
-  }
-}
-```
 
 Copyable skill file:
 
@@ -368,38 +319,13 @@ python programs/backtest.py --ticker AAPL --dates 2025-01-06 2025-01-13 --days-f
 
 ### Prediction MCP Server
 
-The Prediction MCP server exposes the Backtest & Forecast feature to MCP clients without modifying the historical DuckDB database. It reads local options data and fetches date-matched, unadjusted daily stock closes from Massive, with a local cache refreshed daily. Set `MASSIVE_API_KEY` in the project `.env`; the startup scripts load it. Missing underlying prices are explicitly flagged as estimates, and backtests are scored only when an actual target-date stock close is available.
-
-```bash
-# Run the MCP server over stdio
-scripts/start-prediction-mcp.sh
-
-# Run as a local HTTP MCP endpoint
-cd backend
-.venv/bin/python -m app.prediction_mcp --transport streamable-http --port 6182
-
-# Or from backend directly
-cd backend
-.venv/bin/python -m app.prediction_mcp
-```
+The Prediction MCP server exposes the Backtest & Forecast feature to MCP clients without modifying the historical DuckDB database. It reads local options data and fetches date-matched, unadjusted daily stock closes from Massive, with a local cache refreshed daily. Missing underlying prices are explicitly flagged as estimates, and backtests are scored only when an actual target-date stock close is available.
 
 Available MCP tools:
 
 - `get_prediction_defaults` — return date-aware prediction defaults and local DuckDB stats.
 - `run_prediction` — run a single-day or observation-window prediction and return compact distribution statistics.
 - `run_backtest` — run a compact local backtest across explicit historical observation dates.
-
-Example client config:
-
-```json
-{
-  "mcpServers": {
-    "decay-predictions": {
-      "command": "/Users/markus/src/decay_core/scripts/start-prediction-mcp.sh"
-    }
-  }
-}
-```
 
 Copyable skill file:
 

@@ -68,15 +68,15 @@ export default React.memo(function PdfChart({ data, spot, realized, predicted, c
   );
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, minHeight: 320, boxShadow: "var(--shadow-soft)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+    <div className="analysis-section">
+      <div className="chart-heading">
         <h3 className="dashboard-section-title">
           Predicted Range
         </h3>
         {onCiLevelChange && (
-          <div style={{ display: "flex", gap: 4, alignItems: "center", flexShrink: 0 }}>
-            <span style={{ fontSize: 12, color: "var(--muted)", marginRight: 2 }}>Chance price lands in shaded range:</span>
-            {([{ level: 50 as const, label: "Coin flip (50%)" }, { level: 90 as const, label: "Near certain (90%)" }]).map(({ level, label }) => (
+          <div className="chart-range">
+            <span style={{ fontSize: 12, color: "var(--muted)", marginRight: 2 }}>Probability range:</span>
+            {([{ level: 50 as const, label: "50%" }, { level: 90 as const, label: "90%" }]).map(({ level, label }) => (
               <button
                 key={level}
                 onClick={() => onCiLevelChange(level)}

@@ -81,7 +81,7 @@ export default function HeatMapSection({ ticker }: Props) {
     Math.abs(s - data.spot) < Math.abs(best - data.spot) ? s : best, data.strikes[0]) : 0;
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, position: "relative", boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
         <h3 className="dashboard-section-title">Options Heat Map</h3>
         <div style={{ display: "flex", gap: 4 }}>

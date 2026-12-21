@@ -59,7 +59,7 @@ export default React.memo(function CdfChart({ data, spot, realized, predicted, c
   const pHigh = interpCdf(1 - tailPct, data.cdf, data.prices);
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, minHeight: 320, boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
       <h3 className="dashboard-section-title" style={{ marginBottom: 4 }}>
         Price Probability
       </h3>

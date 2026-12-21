@@ -13,7 +13,7 @@ import { CATEGORY_COLORS } from "./categoryColors";
 
 export default function MarketContext({ events, loading, disclaimer, error, hoveredIndex, onHover }: Props) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
       <h3 className="dashboard-section-title" style={{ marginBottom: 4 }}>
         Market Context
       </h3>

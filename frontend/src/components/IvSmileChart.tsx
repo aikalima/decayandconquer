@@ -41,7 +41,7 @@ export default React.memo(function IvSmileChart({ ivSmile, spot }: Props) {
   const smoothIv = ivSmile.smooth_iv.filter((_, i) => i % step === 0);
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, minHeight: 320, boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
       <h3 className="dashboard-section-title" style={{ marginBottom: 4 }}>
         Implied Volatility
       </h3>

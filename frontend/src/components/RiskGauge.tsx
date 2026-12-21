@@ -31,7 +31,7 @@ export default function RiskGauge({ data, spot, predicted, realized }: Props) {
   const pct = (v: number) => ((v - min) / range) * 100;
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "16px 18px", boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
         <span style={{ fontSize: 13, color: "var(--muted)", fontWeight: 750 }}>Price Distribution Range</span>
         <span style={{ fontSize: 12, color: "var(--muted)" }}>

@@ -89,20 +89,10 @@ export default function SummaryStats({ data, meta }: Props) {
   const isPrediction = meta.mode === "forecast";
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: 18, display: "flex", flexDirection: "column", gap: 16, boxShadow: "var(--shadow-soft)" }}>
+    <div className="analysis-section">
 
       {/* Top banner: Result summary */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 12,
-        padding: "12px 14px",
-        borderRadius: 8,
-        background: "var(--brand-tint)",
-        border: "1px solid var(--brand-border)",
-      }}>
+      <div className="summary-result">
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
             <strong style={{ color: "var(--brand-text)", fontSize: 16 }}>
@@ -149,9 +139,9 @@ export default function SummaryStats({ data, meta }: Props) {
       </div>
 
       {/* Grouped stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
+      <div className="summary-groups">
         <StatsGroup title="Setup" variant="neutral">
-          <Stat label="Observation Window" value={`${meta.obs_date_from} to ${meta.obs_date_to}`} tooltip="The date range of options data used to build the prediction." />
+          <Stat label="Observation Window" value={<><span className="stat-date">{meta.obs_date_from}</span><span className="stat-date">to {meta.obs_date_to}</span></>} tooltip="The date range of options data used to build the prediction." />
           {meta.days_averaged > 1 && (
             <Stat label="Trading Days" value={`${meta.days_averaged}`} tooltip="Number of trading days used to average implied volatility." />
           )}
@@ -193,38 +183,9 @@ export default function SummaryStats({ data, meta }: Props) {
 }
 
 function StatsGroup({ title, children, columns, variant }: { title: string; children: React.ReactNode; columns?: number; variant: "neutral" | "brand" | "risk" }) {
-  const styles = {
-    neutral: {
-      background: "var(--card-bg)",
-      border: "var(--border)",
-      color: "var(--text)",
-    },
-    brand: {
-      background: "var(--brand-tint)",
-      border: "var(--brand-border)",
-      color: "var(--brand-text)",
-    },
-    risk: {
-      background: "var(--risk-tint)",
-      border: "var(--risk)",
-      color: "var(--risk-text)",
-    },
-  }[variant];
-
   return (
-    <div style={{
-      background: styles.background,
-      border: `1px solid ${styles.border}`,
-      borderRadius: 8,
-      padding: "10px 12px",
-      display: "flex",
-      flexDirection: "column",
-      gap: 10,
-      color: styles.color,
-    }}>
-      <div style={{ fontSize: 11, fontWeight: 800, color: styles.color, textTransform: "uppercase", letterSpacing: 0.7 }}>
-        {title}
-      </div>
+    <div className="stats-group" data-variant={variant}>
+      <div className="stats-group-title">{title}</div>
       {columns ? (
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 8 }}>
           {children}
@@ -242,10 +203,10 @@ function Stat({ label, value, highlight, tooltip }: {
 }) {
   return (
     <div title={tooltip} style={{ cursor: "help" }}>
-      <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 3, borderBottom: "1px dotted var(--border-strong)", display: "inline" }}>
+      <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4, borderBottom: "1px dotted var(--border-strong)", display: "inline" }}>
         {label}
       </div>
-      <div style={{ fontSize: 15, fontWeight: 750, color: highlight || "inherit" }}>
+      <div className="stat-value" style={{ color: highlight || "var(--text)" }}>
         {value}
       </div>
     </div>

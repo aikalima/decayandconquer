@@ -1,3 +1,4 @@
+import { Play, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { PredictionParams } from "../types/prediction";
 import type { AppPredictionDefaults, AppTimelineDefaults } from "../api/client";
@@ -82,7 +83,6 @@ export default function PredictionForm({ onSubmit, loading, events, hoveredEvent
     });
   };
 
-  const buttonColor = "var(--brand)";
   const buttonLabel = isTargetInFuture(targetDate) ? "Run Prediction" : "Run Backtest";
   const timelineKey = [
     timeline?.min_date,
@@ -97,34 +97,17 @@ export default function PredictionForm({ onSubmit, loading, events, hoveredEvent
       onSubmit={handleSubmit}
       style={{ display: "flex", flexDirection: "column", gap: 14 }}
     >
-      <div data-tutorial="date-range" style={{
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: 8,
-        padding: "20px 22px 16px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 0,
-        boxShadow: "var(--shadow-soft)",
-      }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 18, marginBottom: 12, flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 520px", minWidth: 260 }}>
-            <h2 style={{ margin: "0 0 6px", color: "var(--text)", fontSize: 21, lineHeight: 1.25, letterSpacing: 0 }}>
+      <div data-tutorial="date-range" className="prediction-setup">
+        <div className="prediction-setup-heading">
+          <div>
+            <h2>
               Set a target in the past to backtest against the actual price, or set a future target to predict.
             </h2>
             {onStartTutorial && (
               <button
                 type="button"
                 onClick={onStartTutorial}
-                style={{
-                  border: "none",
-                  background: "transparent",
-                  color: "var(--brand)",
-                  cursor: "pointer",
-                  fontSize: 14,
-                  fontWeight: 800,
-                  padding: 0,
-                }}
+                className="text-link"
               >
                 Show me how
               </button>
@@ -180,42 +163,22 @@ export default function PredictionForm({ onSubmit, loading, events, hoveredEvent
       />
 
       {/* Bottom row: Settings toggle + Run button */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
+      <div className="prediction-actions">
         <button
           type="button"
           onClick={() => setShowSettings(!showSettings)}
-          style={{
-            background: "transparent",
-            border: "1px solid var(--border)",
-            borderRadius: 6,
-            padding: "7px 12px",
-            color: showSettings ? "var(--brand)" : "var(--muted)",
-            cursor: "pointer",
-            fontSize: 13,
-            fontWeight: 700,
-            display: "flex",
-            alignItems: "center",
-            gap: 4,
-          }}
+          className="secondary-button"
+          aria-expanded={showSettings}
         >
-          ⚙ Settings
+          <SlidersHorizontal size={16} aria-hidden="true" /> Settings
         </button>
 
         <button
           type="submit"
           disabled={loading || !isValid}
-          style={{
-            padding: "10px 28px",
-            borderRadius: 6,
-            border: "none",
-            background: loading || !isValid ? "var(--surface-hover)" : buttonColor,
-            color: loading || !isValid ? "var(--muted-2)" : "var(--text-on-accent)",
-            cursor: loading || !isValid ? "not-allowed" : "pointer",
-            fontSize: 15,
-            fontWeight: 800,
-          }}
+          className="primary-button"
         >
-          {loading ? "Running..." : buttonLabel}
+          <Play size={16} aria-hidden="true" /> {loading ? "Running..." : buttonLabel}
         </button>
       </div>
 
