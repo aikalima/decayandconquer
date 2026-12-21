@@ -1,5 +1,7 @@
 # Decay And Conquer
 
+![Predictions dashboard with the SPY timeline, forecast, Market Context, and Dacey](frontend/public/screenshots/dashboard-overview.png)
+
 Decay And Conquer estimates the distribution of a stock’s future price from
 option quotes. The dashboard shows the market-implied distribution, compares
 historical estimates with realized prices, and screens for options whose implied
