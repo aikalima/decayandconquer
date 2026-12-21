@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from math import exp
 import numpy as np
 
+from app.data.db import get_db
 from app.data.fetcher import (
     get_client,
     ThetaScanClient,
@@ -278,6 +279,35 @@ def stock_history(client, ticker: str, days: int) -> dict[str, float]:
     return daily_closes(ticker, end - timedelta(days=days * 2 + 14), end, adjusted=True, client=client)
 
 
+def _theta_chains(client, ticker, expiry, spot_date):
+    calls = fetch_snapshot_for_screener(client, ticker, expiry, "call", include_unpriced=True)
+    puts = fetch_snapshot_for_screener(client, ticker, expiry, "put", include_unpriced=True)
+    priced = [[row for row in side if row["last_price"] > 0 or (row["bid"] > 0 and row["ask"] > 0)]
+              for side in (calls, puts)]
+    if all(priced):
+        return priced
+
+    # Before the session opens, snapshots can carry open interest without
+    # prices. Use the dated flat-file mark for the same contract and stock day.
+    saved = get_db().execute("""
+        SELECT ticker, contract_type, strike, close, volume
+        FROM options
+        WHERE underlying = ? AND trade_date = ? AND expiry = ?
+          AND close > 0 AND volume > 0
+    """, [ticker, spot_date, expiry]).fetchall()
+    metadata = {row["contract_ticker"]: row for row in calls + puts if row.get("contract_ticker")}
+    day_start_ns = int(datetime.fromisoformat(spot_date).replace(tzinfo=timezone.utc).timestamp()) * 10**9
+    dated = {"C": [], "P": []}
+    for contract, side, strike, close, volume in saved:
+        dated[side].append(dict(
+            contract_ticker=contract, strike=strike, last_price=close, bid=0, ask=0,
+            price_source="day_close", volume=volume,
+            open_interest=metadata.get(contract, {}).get("open_interest"),
+            day_updated_ns=day_start_ns, mark_date=spot_date,
+        ))
+    return dated["C"], dated["P"]
+
+
 def scan_ticker(
     client,
     ticker: str,
@@ -311,12 +341,10 @@ def scan_ticker(
         puts = []
         used_expiry = expiry_date
         for exp in expiries_to_try:
-            calls = fetch_snapshot_for_screener(client, ticker, exp, "call")
-            if calls:
-                puts = fetch_snapshot_for_screener(client, ticker, exp, "put")
-                if puts:
-                    used_expiry = exp
-                    break
+            calls, puts = _theta_chains(client, ticker, exp, spot_date)
+            if calls and puts:
+                used_expiry = exp
+                break
 
         if not calls or not puts:
             logger.warning("No snapshot data for %s", ticker)
@@ -364,7 +392,8 @@ def scan_ticker(
         put_mid = (put_bid + put_ask) / 2 if (put_bid > 0 and put_ask > 0) else put_price
 
         # IV — use API value if available, else compute ourselves
-        days_to_expiry = (used_expiry - date.today()).days
+        valuation_date = date.fromisoformat(atm_call["mark_date"]) if atm_call.get("mark_date") else date.today()
+        days_to_expiry = (used_expiry - valuation_date).days
         t = max(days_to_expiry, 1) / 365
 
         call_iv = atm_call.get("iv", 0.0) or 0.0

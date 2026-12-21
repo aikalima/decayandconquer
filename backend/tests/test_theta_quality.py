@@ -129,7 +129,7 @@ def test_scanner_uses_actual_history_and_does_not_copy_failed_iv(monkeypatch):
     history = dict(zip(dates, [100 + i % 3 for i in range(25)]))
     monkeypatch.setattr(screener, "stock_history", lambda *a: history)
     monkeypatch.setattr(screener, "daily_closes", lambda *a, **kw: {dates[-1]: 101})
-    def snapshots(client, ticker, expiry, side):
+    def snapshots(client, ticker, expiry, side, **kwargs):
         return [dict(strike=100, bid=0, ask=0, last_price=2, iv=.3 if side == "call" else 0,
                      price_source="day_close", open_interest=100, volume=20)]
     monkeypatch.setattr(screener, "fetch_snapshot_for_screener", snapshots)
@@ -140,6 +140,28 @@ def test_scanner_uses_actual_history_and_does_not_copy_failed_iv(monkeypatch):
     assert row.put_iv_source == "unavailable"
     assert row.hv_observations == 21
     assert row.hv_source == "massive_daily_adjusted"
+
+
+def test_theta_uses_exact_daily_marks_when_snapshot_is_unpriced(monkeypatch):
+    with duckdb.connect(":memory:") as conn:
+        db._ensure_schema(conn)
+        rows = [
+            ("SPY", "2027-01-15", "C", 100, "call", "2026-12-18", 4.5, 45),
+            ("SPY", "2027-01-15", "P", 100, "put", "2026-12-18", 3.5, 25),
+            ("SPY", "2027-01-15", "C", 101, "older", "2026-12-17", 99, 50),
+        ]
+        conn.executemany(
+            "INSERT INTO options (underlying, expiry, contract_type, strike, ticker, trade_date, close, volume) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows,
+        )
+        monkeypatch.setattr(screener, "get_db", lambda: conn)
+        monkeypatch.setattr(screener, "fetch_snapshot_for_screener", lambda *args, **kwargs: [
+            dict(contract_ticker=args[-1], last_price=0, bid=0, ask=0, open_interest=100)
+        ])
+        calls, puts = screener._theta_chains(object(), "SPY", date(2027, 1, 15), "2026-12-18")
+        assert [(row["last_price"], row["volume"]) for row in calls + puts] == [(4.5, 45), (3.5, 25)]
+        assert all(row["price_source"] == "day_close" and row["open_interest"] == 100 for row in calls + puts)
+        assert all(row["bid"] == row["ask"] == 0 for row in calls + puts)
 
 
 def test_http_and_mcp_share_eligibility(monkeypatch):

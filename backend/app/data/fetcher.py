@@ -349,6 +349,8 @@ def fetch_snapshot_for_screener(
     expiry_date: date,
     contract_type: str = "call",
     rate_limit_sleep: float = DEFAULT_RATE_LIMIT_SLEEP,
+    *,
+    include_unpriced: bool = False,
 ) -> list[dict]:
     """Fetch full snapshot data for screener — IV, greeks, OI, bid/ask.
 
@@ -430,7 +432,7 @@ def fetch_snapshot_for_screener(
                 spot = _attr(o.underlying_asset, "price", 0.0) or 0.0
                 underlying_updated_ns = _attr(o.underlying_asset, "last_updated", None)
 
-            if last_price > 0 or (bid > 0 and ask > 0):
+            if include_unpriced or last_price > 0 or (bid > 0 and ask > 0):
                 rows.append({
                     "contract_ticker": contract_ticker,
                     "strike": strike,
