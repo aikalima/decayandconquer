@@ -53,6 +53,8 @@ the actual stock close on that date. A target without an actual close remains
 unscored. The dashboard also shows the fitted volatility smile and option
 Greeks so readers can inspect the inputs and sensitivities behind the result.
 
+![Predictions dashboard showing the price distribution and accompanying analysis charts](frontend/public/screenshots/prediction-charts.jpg)
+
 [Point-in-time inputs](backend/app/prediction_inputs.py) ·
 [Predictions dashboard](frontend/src/pages/BacktestPage.tsx)
 
@@ -69,6 +71,8 @@ for combined, call, and put volatility. Eligibility checks use quote freshness,
 bid–ask spreads, liquidity, expiry alignment, and the quality of the underlying
 price and volatility history. The dashboard exposes the inputs and reasons
 behind each flagged candidate.
+
+![Theta Plays dashboard showing ranked option candidates and volatility metrics](frontend/public/screenshots/theta-plays.jpg)
 
 [Screener](backend/app/screener.py) ·
 [Eligibility checks](backend/app/theta_quality.py) ·
