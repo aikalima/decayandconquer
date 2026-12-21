@@ -103,17 +103,6 @@ if [[ "$REMOTE_COMMIT" != "$LOCAL_COMMIT" ]]; then
 fi
 
 echo ""
-echo "--- Daily refresh script ---"
-if ! cmp -s terraform/scripts/run-daily-jobs.sh scripts/run-daily-jobs.sh; then
-  if [[ -f scripts/run-daily-jobs.sh ]]; then
-    BACKUP_DIR="$HOME/deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
-    mkdir -p "$BACKUP_DIR"
-    cp -p scripts/run-daily-jobs.sh "$BACKUP_DIR/run-daily-jobs.sh"
-  fi
-  install -m 755 terraform/scripts/run-daily-jobs.sh scripts/run-daily-jobs.sh
-fi
-
-echo ""
 echo "--- DuckDB link ---"
 mkdir -p "$APP_DIR/backend/app/data"
 if [[ -L "$APP_DIR/backend/app/data/options.duckdb" || ! -e "$APP_DIR/backend/app/data/options.duckdb" ]]; then

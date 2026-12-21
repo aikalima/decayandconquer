@@ -146,9 +146,9 @@ backend/var/
 frontend/node_modules/
 frontend/dist/
 
-# Terraform
-terraform/.terraform/
-terraform/.terraform.lock.hcl
-terraform/terraform.tfstate
-terraform/terraform.tfstate.backup
-terraform/terraform.tfvars
+# Local infrastructure
+/terraform/
+
+# Personal workspace settings
+/.codex/
+/AGENTS.override.md
