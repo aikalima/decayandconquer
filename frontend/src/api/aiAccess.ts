@@ -63,7 +63,7 @@ export async function refreshAiUsage() {
 export async function paidAiFetch(path: string, init?: RequestInit) {
   if (!credential || !session || session.user.expires_at * 1000 <= Date.now()) {
     signOutAi();
-    throw new Error("Sign in with Google using AI access in the header to use this feature.");
+    throw new Error("Open Credits in the header and sign in with Google to use this feature.");
   }
   const token = credential;
   const headers = new Headers(init?.headers);

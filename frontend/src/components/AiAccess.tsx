@@ -27,13 +27,20 @@ function loadGoogle() {
   return library;
 }
 
-export default function AiAccess({ label = "AI access", className = "", redirectTo }: {
+export default function AiAccess({ label = "Credits", className = "", redirectTo }: {
   label?: string; className?: string; redirectTo?: string;
 }) {
   const navigate = useNavigate();
   const titleId = useId();
   const session = useSyncExternalStore(subscribeAiSession, getAiSession);
   const signedIn = !!session;
+  const usage = session?.usage;
+  const creditsLeftToday = usage ? Math.max(0, Math.min(
+    usage.limits.per_user_daily - usage.your_daily_requests,
+    usage.limits.per_user_monthly - usage.your_monthly_requests,
+    usage.limits.daily - usage.daily_requests,
+    usage.limits.monthly - usage.monthly_requests,
+  )) : null;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -73,10 +80,14 @@ export default function AiAccess({ label = "AI access", className = "", redirect
 
   return <>
     <button type="button" className={`ai-access-button ${className}`} onClick={() => { setError(""); setOpen(true); }}>
-      {session ? `Credits ${session.usage.your_daily_requests}/${session.usage.limits.per_user_daily}` : label}
+      {creditsLeftToday === null ? label : `Credits · ${creditsLeftToday} left today`}
     </button>
     {open && <dialog ref={dialog} className="ai-access-dialog" aria-labelledby={titleId} onCancel={() => setOpen(false)}>
-      <h2 id={titleId}>AI access</h2>
+      <h2 id={titleId}>Credits</h2>
+      {!session && <p>
+        Decay And Conquer uses option prices to estimate a stock’s range of future prices.
+        Explore predictions, compare them with historical outcomes, and use Theta Plays to find options with high implied volatility relative to recent moves.
+      </p>}
       <p className="ai-access-note">
         Each Dacey message or Market Context request uses one credit.
         Both your personal allowance and the shared site allowance must have credits available.
@@ -84,6 +95,7 @@ export default function AiAccess({ label = "AI access", className = "", redirect
       </p>
       {session ? <>
         <p className="ai-access-email">{session.user.email}</p>
+        <p><strong>{creditsLeftToday} credits left today</strong> under your personal and shared daily and monthly limits.</p>
         <dl>
           <dt>Your credits used today</dt><dd>{session.usage.your_daily_requests} / {session.usage.limits.per_user_daily}</dd>
           <dt>Your credits used this month</dt><dd>{session.usage.your_monthly_requests} / {session.usage.limits.per_user_monthly}</dd>
@@ -99,7 +111,7 @@ export default function AiAccess({ label = "AI access", className = "", redirect
           signOutAi(); window.google?.accounts.id.disableAutoSelect();
         }}>Sign out</button>
       </> : <>
-        <p>Sign in with your Google account to use Dacey and Market Context and see your credit limits.</p>
+        <p>Predictions and Theta Plays are available without signing in. Sign in with Google to use Dacey and Market Context and see your remaining credits and usage.</p>
         <div ref={target} style={{ minHeight: 44 }} />
         {loading && <p role="status">Verifying sign-in...</p>}
       </>}

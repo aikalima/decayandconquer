@@ -120,12 +120,15 @@ test("Google sign-in explains credits and displays the account limits", async ({
     } });
   });
   await page.goto("/app/predictions");
-  await page.getByRole("button", { name: "AI access", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "AI access" });
+  await page.getByRole("button", { name: "Credits", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Credits" });
+  await expect(dialog).toContainText("Decay And Conquer uses option prices");
   await expect(dialog).toContainText("shared site allowance");
   await expect(dialog).toContainText("Monthly credits reset at midnight UTC on the first of the month.");
   await dialog.getByRole("button", { name: "Continue with Google" }).click();
   await expect(dialog).toContainText("reader@example.com");
+  await expect(dialog).toContainText("95 credits left today");
+  await expect(dialog.getByRole("definition").first()).toHaveText("2 / 100");
   await expect(dialog).toContainText("Your per-minute limit is 4 requests");
   await expect(dialog).toContainText("5 / 100");
 });
