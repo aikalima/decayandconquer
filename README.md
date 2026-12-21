@@ -9,24 +9,26 @@ volatility is high relative to the stock’s recent realized volatility.
 
 ## From option quotes to a price distribution
 
-1. **Prepare the option chain.** Select quotes for the observation date and
-   expiry, validate the inputs, and sort the usable quotes by strike.
-2. **Infer implied volatility.** Invert the Black–Scholes formula using Brent’s
-   method or Newton’s method to find the volatility that reproduces each
-   observed option price.
-3. **Smooth the volatility smile.** Fit a B-spline to implied volatility across
-   strikes, evaluate it on a dense grid, and use the fitted volatility at each
-   strike to price a smooth call curve.
-4. **PDF (probability density function) extraction.** Apply the
+Decay And Conquer runs these steps automatically to produce a prediction.
+
+1. **Option chain preparation.** The pipeline selects quotes for the observation
+   date and expiry, validates the inputs, and sorts the usable quotes by strike.
+2. **Implied volatility estimation.** The pipeline inverts the Black–Scholes
+   formula using Brent’s method or Newton’s method to find the volatility that
+   reproduces each observed option price.
+3. **Volatility smile smoothing.** A B-spline fits implied volatility across
+   strikes. The pipeline evaluates the spline on a dense grid and uses the
+   fitted volatility at each strike to price a smooth call curve.
+4. **PDF (probability density function) extraction.** The pipeline applies the
    Breeden–Litzenberger relation, `f(K) = exp(rT) × d²C/dK²`, where `C` is the
    call price, `K` is the strike, `r` is the risk-free rate, and `T` is the
    horizon in years. The pipeline estimates the second derivative with finite
    differences, measures and clips negative density, then normalizes the
    remaining density over the strike grid.
-5. **Smooth and summarize the distribution.** Optional Gaussian kernel density
-   estimation smooths the density. Integrating the final density gives the
-   cumulative distribution function (CDF), which the dashboard uses to display
-   quantiles and probability ranges.
+5. **Distribution smoothing and summary.** The pipeline can apply Gaussian
+   kernel density estimation for additional smoothing. It integrates the final
+   density to compute the cumulative distribution function (CDF), which the
+   dashboard uses to display quantiles and probability ranges.
 
 The distribution is **risk-neutral**. It reflects the probabilities implied by
 option prices under the pricing model. Its shape depends on quote quality,
